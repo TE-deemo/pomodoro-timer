@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>🍅 番茄钟</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ═══ 侧边栏 ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1 class="logo">🍅 番茄钟</h1>
+    </div>
+
+    <!-- 当前任务 -->
+    <div class="current-task" id="currentTaskBox">
+      <div class="current-task-label">当前任务</div>
+      <div class="current-task-name" id="currentTaskName">选择一个任务开始</div>
+      <div class="current-task-pomos" id="currentTaskPomos"></div>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="task-list-section">
+      <div class="section-title">
+        <span>任务列表</span>
+        <button class="btn-add-task" id="btnAddTask" title="添加任务">+</button>
+      </div>
+      <div class="task-list" id="taskList">
+        <!-- 动态渲染 -->
+      </div>
+    </div>
+
+    <!-- 今日统计 -->
+    <div class="today-stats">
+      <div class="stat-item">
+        <span class="stat-num" id="statToday">0</span>
+        <span class="stat-label">今日番茄</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="statTotal">0</span>
+        <span class="stat-label">总计番茄</span>
+      </div>
+    </div>
+
+    <!-- 底部按钮 -->
+    <div class="sidebar-footer">
+      <button class="btn-footer" id="btnSettings">⚙ 设置</button>
+      <button class="btn-footer" id="btnMinimize" title="最小化到托盘">━</button>
+    </div>
+  </aside>
+
+  <!-- ═══ 主区域 ═══ -->
+  <main class="main-area">
+
+    <!-- 模式标签 -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="work">🍅 工作</button>
+      <button class="mode-tab" data-mode="shortBreak">☕ 短休息</button>
+      <button class="mode-tab" data-mode="longBreak">🌿 长休息</button>
+    </div>
+
+    <!-- 环形计时器 -->
+    <div class="timer-section">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 280 280">
+          <circle class="ring-bg" cx="140" cy="140" r="125"/>
+          <circle class="ring-progress" id="ringProgress" cx="140" cy="140" r="125"/>
+        </svg>
+        <div class="timer-inner">
+          <div class="time-display" id="timeDisplay">25:00</div>
+          <div class="mode-label" id="modeLabel">专注工作</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+      <button class="btn-ctrl btn-icon" id="btnReset" title="重置 (R)">↺</button>
+      <button class="btn-ctrl btn-main" id="btnStart">开 始</button>
+      <button class="btn-ctrl btn-icon" id="btnSkip" title="跳过 (→)">⏭</button>
+    </div>
+
+    <!-- 进度提示 -->
+    <div class="progress-hint" id="progressHint">
+      第 1 个番茄 · 完成后短休息
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ 设置弹窗 ═══ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚙ 设置</h2>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>工作时长（分钟）</label>
+        <input type="range" id="setWork" min="1" max="60" value="25" step="1">
+        <span class="range-val" id="setWorkVal">25</span>
+      </div>
+      <div class="setting-group">
+        <label>短休息时长（分钟）</label>
+        <input type="range" id="setShort" min="1" max="30" value="5" step="1">
+        <span class="range-val" id="setShortVal">5</span>
+      </div>
+      <div class="setting-group">
+        <label>长休息时长（分钟）</label>
+        <input type="range" id="setLong" min="5" max="60" value="15" step="1">
+        <span class="range-val" id="setLongVal">15</span>
+      </div>
+      <div class="setting-group">
+        <label>长休息间隔（几个番茄后）</label>
+        <input type="range" id="setInterval" min="2" max="8" value="4" step="1">
+        <span class="range-val" id="setIntervalVal">4</span>
+      </div>
+      <div class="setting-group">
+        <label>提示音</label>
+        <select id="setSound">
+          <option value="chime">🔔 电子铃</option>
+          <option value="bell">🔔 风铃声</option>
+          <option value="piano">🎹 钢琴音</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>音量</label>
+        <input type="range" id="setVolume" min="0" max="100" value="60" step="5">
+        <span class="range-val" id="setVolumeVal">60%</span>
+      </div>
+      <div class="setting-group setting-check">
+        <label>
+          <input type="checkbox" id="setAutoStart">
+          <span>自动开始下一轮</span>
+        </label>
+      </div>
+      <div class="setting-group setting-check">
+        <label>
+          <input type="checkbox" id="setNotify" checked>
+          <span>桌面通知</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" id="btnSaveSettings">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 新建任务弹窗 ═══ -->
+<div class="modal-overlay" id="taskModalOverlay">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2>📝 新建任务</h2>
+      <button class="modal-close" id="taskModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="task-input" id="taskInput" placeholder="输入任务名称..." maxlength="60">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" id="btnSaveTask">添加任务</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
